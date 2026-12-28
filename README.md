@@ -1,12 +1,21 @@
+
 # AI FinOps & Runtime Governance Workbench
 
 [![CI](https://img.shields.io/github/actions/workflow/status/saisravan909/ai-finops-workbench/ci.yml?branch=main&style=flat-square&label=CI%20Pipeline)](https://github.com/saisravan909/ai-finops-workbench/actions)
+[![Pages Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0F766E?style=flat-square)](https://saisravan909.github.io/ai-finops-workbench/demo/)
 [![OPA Policy](https://img.shields.io/badge/OPA%20Rego-v1.0-41566A?style=flat-square&logo=openpolicyagent&logoColor=white)](policies/ai_finops_gate.rego)
 [![FinOps FOCUS](https://img.shields.io/badge/FinOps-FOCUS%20v1.0+-0E7490?style=flat-square)](schemas/focus_mapping.csv)
 [![IEEE Cloud Summit 2027](https://img.shields.io/badge/IEEE%20Cloud%20Summit-2027%20Track%204-1E3A5F?style=flat-square)](paper/main.tex)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=flat-square)](LICENSE)
 
 An open-source, zero-local-dependency reference repository for **AI unit economics, FOCUS-aligned dual-line FinOps accounting, energy/carbon telemetry, and OPA/Rego v1.0 runtime governance**. Built for browser-first GitHub workflows, automated GitHub Actions verification, and live IEEE conference demonstrations using strictly synthetic benchmark data.
+
+## Live Demo & Artifacts
+
+* **Interactive Playground (GitHub Pages):** [https://saisravan909.github.io/ai-finops-workbench/demo/](https://saisravan909.github.io/ai-finops-workbench/demo/)
+* **Offline Backup:** Open `demo/index.html` directly in a browser tab during conference Q&A.
+* **CI Verification:** Inspect the **Actions** tab for `opa check`, `opa eval --metrics`, and CSV/schema validation.
+* **IEEE Manuscript Source:** `paper/main.tex` (swap in the full 6-page `IEEEtran` source before HotCRP submission).
 
 ## Architecture Overview
 
@@ -38,7 +47,7 @@ flowchart LR
 
 ```text
 .
-|-- .github/workflows/ci.yml        # Automated OPA check, benchmark, CSV & LaTeX validation
+|-- .github/workflows/ci.yml        # Automated OPA check, metrics, CSV & LaTeX validation
 |-- policies/
 |   |-- ai_finops_gate.rego         # Syntax-valid OPA/Rego v1.0 policy gate
 |   `-- sample_inputs.json          # Deterministic test payloads for gate evaluation
@@ -58,14 +67,14 @@ flowchart LR
 `-- README.md
 ```
 
-## Browser-Only Setup (No Terminal Required)
+## Browser-Only Setup 
 
 1. Create a new public repository on GitHub (for example, `ai-finops-workbench`) and choose **Add a README file** or upload files via **Add file > Upload files**.
 2. Drag and drop the contents of this archive into the repository root (keeping folder paths intact).
 3. Open the **Actions** tab in GitHub to inspect `ci.yml` executing `opa check`, `opa eval`, CSV integrity checks, and LaTeX syntax verification.
 4. Enable **GitHub Pages** (`Settings > Pages > Deploy from a branch > main / (root)`) to serve `demo/index.html` for live conference Q&A, while keeping a local browser tab open as an offline backup.
 
-## Conference Demo Runbook (IEEE Cloud Summit 2027)
+## Demo Runbook 
 
 * **Scenario A (Runaway Agent):** Set `workload_type = "agent"` and `agent_step_count = 14` to demonstrate `escalate_hitl` at $K_{\text{gate}} = 10$.
 * **Scenario B (Batch Arbitrage):** Set `sla_latency_ms = 3600000` to show `route_batch_queue` and the 50% discount / higher utilization path.
