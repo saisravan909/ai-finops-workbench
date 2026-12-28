@@ -30,7 +30,11 @@ jobs:
             echo "Evaluating $fixture"
             opa eval --format pretty -d policies/ai_finops_gate.rego -i "$fixture" "data.enterprise.ai.finops.decision"
           done
-          opa eval --benchmark -d policies/ai_finops_gate.rego -i policies/sample_inputs.json "data.enterprise.ai.finops.decision"
+          echo "Running metrics evaluation (100 iterations)"
+          for i in $(seq 1 100); do
+            opa eval --metrics -d policies/ai_finops_gate.rego -i policies/sample_inputs.json "data.enterprise.ai.finops.decision" > /dev/null
+          done
+          opa eval --metrics --format pretty -d policies/ai_finops_gate.rego -i policies/sample_inputs.json "data.enterprise.ai.finops.decision"
 
       - name: Verify CSV & FOCUS schema files exist and are non-empty
         run: |
