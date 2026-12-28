@@ -1,0 +1,49 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Open Policy Agent (OPA)
+        run: |
+          curl -sSL -o opa https://openpolicyagent.org/downloads/v1.0.0/opa_linux_amd64_static
+          chmod +x opa
+          sudo mv opa /usr/local/bin/opa
+          opa version
+
+      - name: Validate Rego v1.0 policy syntax
+        run: opa check policies/ai_finops_gate.rego
+
+      - name: Benchmark Rego policy evaluation
+        run: |
+          for fixture in policies/sample_inputs.json; do
+            echo "Evaluating $fixture"
+            opa eval --format pretty -d policies/ai_finops_gate.rego -i "$fixture" "data.enterprise.ai.finops.decision"
+          done
+          opa eval --benchmark -d policies/ai_finops_gate.rego -i policies/sample_inputs.json "data.enterprise.ai.finops.decision"
+
+      - name: Verify CSV & FOCUS schema files exist and are non-empty
+        run: |
+          for f in data/tco_baseline.csv data/agent_models.csv data/par_scenarios.csv data/energy_carbon.csv data/chargeback_ledger.csv schemas/focus_mapping.csv; do
+            test -s "$f"
+            wc -l "$f"
+          done
+
+      - name: Optional LaTeX compilation check
+        continue-on-error: true
+        run: |
+          if command -v pdflatex >/dev/null 2>&1; then
+            pdflatex -interaction=nonstopmode -output-directory=paper paper/main.tex || true
+          else
+            echo "pdflatex not installed on runner; skipping PDF build."
+          fi
