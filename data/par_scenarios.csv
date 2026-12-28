@@ -1,0 +1,5 @@
+par,peak_rps,utilization_pct,provisioned_usd_per_1m,serverless_usd_per_1m,optimal_strategy
+1.2x,120,83.3,4.80,8.00,Provisioned
+2.5x,250,40.0,10.00,8.00,Hybrid Base+Burst
+6.2x,620,16.1,24.80,8.00,Serverless API
+10.0x,1000,10.0,40.00,8.00,Serverless+Shed

@@ -1,0 +1,101 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+\lstdefinelanguage{Rego}{
+  keywords={package, import, default, if, else, contains, in, not, some, every},
+  sensitive=true,
+  comment=[l]{\#},
+  morestring=[b]"
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3},
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{orange!60!black},
+  showstringspaces=false,
+  captionpos=b
+}
+
+\begin{document}
+
+\title{Beyond Token Pricing: A Quantitative Framework for Observability, Cloud FinOps Automation, and Sustainable AI Platforms}
+
+\author{
+\IEEEauthorblockN{Sai Sravan Cherukuri}
+\IEEEauthorblockA{\textit{Independent Researcher \& Open-Source Practitioner} \\
+Boyds, MD, USA \\
+saisravan@gmail.com}
+\and
+\IEEEauthorblockN{Sai Saketh Cherukuri}
+\IEEEauthorblockA{\textit{AI Engineer, Red Hat} \\
+USA \\
+ssaketh.2002@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Headline API token pricing is insufficient for observability, forecasting, and sustainable capacity planning in enterprise AI. We present a dual-line TCO and FinOps governance framework aligned with FOCUS v1.0+, HITL-burdened unit economics, energy/carbon intensity per completed task, and an OPA/Rego v1.0 runtime control plane validated on synthetic enterprise benchmarks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI unit economics, cloud FinOps automation, FOCUS billing standard, observability, OpenTelemetry, policy-as-code, sustainable AI platforms.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Enterprise AI budgets frequently diverge from actual spend due to agent retries, latency SLAs, human escalations, and shared governance overhead. This paper provides a reproducible dual-line ledger, FOCUS v1.0+ mapping, and runtime policy gate.
+
+\section{Reference Architecture \& Governance}
+The companion repository bundles \texttt{policies/ai\_finops\_gate.rego}, FOCUS schema mappings in \texttt{schemas/focus\_mapping.csv}, synthetic datasets in \texttt{data/}, and an interactive light-mode playground in \texttt{demo/index.html}.
+
+\section*{Data Availability Statement}
+All synthetic datasets, Rego policies, CI workflows, and demo artifacts are included in the companion repository (\url{https://github.com/saisravan909/ai-finops-workbench}).
+
+\appendix
+\section{Executable OPA/Rego v1.0 Policy Gate}
+\begin{lstlisting}[language=Rego, caption={Runtime OPA/Rego v1.0 Policy Gate (\texttt{ai\_finops\_gate.rego})}, label={lst:rego}]
+package enterprise.ai.finops
+
+import rego.v1
+
+default decision := "allow_frontier"
+
+decision := "escalate_hitl" if {
+    input.workload_type == "agent"
+    input.agent_step_count > 10
+}
+
+decision := "route_batch_queue" if {
+    input.sla_latency_ms >= 3600000
+    input.workload_type != "realtime_chatbot"
+}
+
+decision := "throttle_or_downgrade_model_b" if {
+    input.team_quarterly_net_spend_usd >= (input.team_quarterly_budget_usd * 0.90)
+    input.priority != "critical"
+}
+\end{lstlisting}
+
+\end{document}

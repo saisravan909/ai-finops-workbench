@@ -1,0 +1,8 @@
+{
+  "workload_type": "agent",
+  "agent_step_count": 12,
+  "sla_latency_ms": 1500,
+  "team_quarterly_net_spend_usd": 78000,
+  "team_quarterly_budget_usd": 100000,
+  "priority": "standard"
+}

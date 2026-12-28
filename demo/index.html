@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI FinOps &amp; OPA/Rego Gate Playground</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin-top: 12px; }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .decision {
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 14px;
+    }
+    .decision.warn { border-color: var(--warn); background: var(--warn-soft); }
+    .kicker { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AI FinOps &amp; OPA/Rego v1.0 Policy Gate Playground</h1>
+      <p class="sub">Interactive conference demonstrator using synthetic benchmark profiles (C_human = $4.50, K_gate = 10, FOCUS v1.0+ alignment).</p>
+      <div class="presets">
+        <button type="button" onclick="setPreset('agent_loop')">Preset: Runaway Agent (K=14)</button>
+        <button type="button" onclick="setPreset('batch_shift')">Preset: Async Batch (SLA 1h)</button>
+        <button type="button" onclick="setPreset('soft_cap')">Preset: 92% Budget Soft-Cap</button>
+        <button type="button" onclick="setPreset('frontier_ok')">Preset: Frontier Allowed</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <strong>Policy Input Parameters</strong>
+        <label for="workload">Workload Type</label>
+        <select id="workload" onchange="evaluateGate()">
+          <option value="agent">agent</option>
+          <option value="batch">batch</option>
+          <option value="realtime_chatbot">realtime_chatbot</option>
+        </select>
+
+        <label for="steps">Agent Step Count (K)</label>
+        <input id="steps" type="number" value="12" min="1" max="30" oninput="evaluateGate()" />
+
+        <label for="sla">SLA Latency (ms)</label>
+        <input id="sla" type="number" value="1500" min="100" step="100" oninput="evaluateGate()" />
+
+        <label for="spend">Quarterly Net Spend (USD)</label>
+        <input id="spend" type="number" value="78000" min="0" step="1000" oninput="evaluateGate()" />
+
+        <label for="budget">Quarterly Budget (USD)</label>
+        <input id="budget" type="number" value="100000" min="1000" step="1000" oninput="evaluateGate()" />
+
+        <label for="priority">Priority</label>
+        <select id="priority" onchange="evaluateGate()">
+          <option value="standard">standard</option>
+          <option value="critical">critical</option>
+        </select>
+      </section>
+
+      <section class="card">
+        <div id="decisionBox" class="decision">
+          <div class="kicker">OPA/Rego Decision</div>
+          <div id="decisionVal" class="val">allow_frontier</div>
+          <div id="reasonVal" class="sub">All guardrails satisfied.</div>
+        </div>
+
+        <strong>Synthetic Model Tier Reference (Table II)</strong>
+        <table>
+          <thead>
+            <tr><th>Tier</th><th>S_rate</th><th>Direct C_task</th><th>Burdened C_task</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Model A (Small)</td><td>34.0%</td><td>$0.1838</td><td>$3.1538</td></tr>
+            <tr><td>Model B (Mid)</td><td>76.0%</td><td>$0.1311</td><td>$1.2111</td></tr>
+            <tr><td>Model C (Frontier)</td><td>94.0%</td><td>$0.1263</td><td>$0.3963</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function setPreset(name) {
+      if (name === "agent_loop") {
+        workload.value = "agent"; steps.value = 14; sla.value = 1500; spend.value = 50000; budget.value = 100000; priority.value = "standard";
+      } else if (name === "batch_shift") {
+        workload.value = "batch"; steps.value = 4; sla.value = 3600000; spend.value = 50000; budget.value = 100000; priority.value = "standard";
+      } else if (name === "soft_cap") {
+        workload.value = "agent"; steps.value = 5; sla.value = 1500; spend.value = 92000; budget.value = 100000; priority.value = "standard";
+      } else {
+        workload.value = "agent"; steps.value = 5; sla.value = 1500; spend.value = 40000; budget.value = 100000; priority.value = "standard";
+      }
+      evaluateGate();
+    }
+
+    function evaluateGate() {
+      const w = workload.value;
+      const k = Number(steps.value);
+      const slaMs = Number(sla.value);
+      const spendVal = Number(spend.value);
+      const budgetVal = Number(budget.value);
+      const prio = priority.value;
+
+      let decision = "allow_frontier";
+      let reason = "Within step cap (K <= 10), SLA window, and 90% quarterly soft-cap.";
+      let warn = false;
+
+      if (w === "agent" && k > 10) {
+        decision = "escalate_hitl";
+        reason = "Circuit breaker triggered: agent_step_count > 10 (K_gate = 10).";
+        warn = true;
+      } else if (slaMs >= 3600000 && w !== "realtime_chatbot") {
+        decision = "route_batch_queue";
+        reason = "Deferrable SLA (>= 1h): routed to async batch queue for 50% discount.";
+      } else if (budgetVal > 0 && spendVal >= budgetVal * 0.90 && prio !== "critical") {
+        decision = "throttle_or_downgrade_model_b";
+        reason = "Quarterly spend reached >= 90% soft-cap for non-critical workload.";
+        warn = true;
+      }
+
+      decisionVal.textContent = decision;
+      reasonVal.textContent = reason;
+      decisionBox.className = warn ? "decision warn" : "decision";
+    }
+    evaluateGate();
+  </script>
+</body>
+</html>

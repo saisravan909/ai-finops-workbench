@@ -1,0 +1,5 @@
+workload_model,wh_per_attempt,s_rate,wh_per_task,gco2e_us_avg_0_38
+Chatbot (28% Util.),1.15,0.915,1.26,0.48
+Batch (84% Util.),0.42,0.982,0.43,0.16
+Agent (Model A),1.85,0.340,5.44,2.07
+Agent (Model C),2.60,0.940,2.77,1.05

@@ -1,0 +1,10 @@
+layer,sub_component,gross_usd,discount_usd,net_usd,share_pct,primary_lever
+Build,Domain Fine-Tuning (3 models),165000,-23000,142000,7.1,Spot GPUs & LoRA
+Build,Data Pipeline & Curation,118000,0,118000,5.9,Automated PII scrubbing
+Run,LLM Inference (Tokens),985000,-340000,645000,32.3,Prefix cache & batch
+Run,Latency & Burst Capacity,265000,-50000,215000,10.8,Provisioned CUD
+Run,Vector DB & Storage Infra,155000,-15000,140000,7.0,Hybrid index compression
+Org,AI Engineering & MLOps,480000,0,480000,24.0,Reusable templates
+Org,Tooling Eval & Observability,135000,0,135000,6.8,Trace sampling
+Org,Governance Audit & Security,125000,0,125000,6.3,OPA/Rego gates
+Total,All Categories Combined,2428000,-428000,2000000,100.0,17.6% net discount

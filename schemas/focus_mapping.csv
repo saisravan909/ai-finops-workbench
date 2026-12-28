@@ -1,0 +1,6 @@
+ai_telemetry_primitive,focus_charge_category,focus_billed_cost,focus_effective_cost,focus_resource_id
+LLM Input / Output Tokens,Usage,Gross list API rate,Net rate after CUD / batch disc.,model_id/endpoint
+Prefix / KV-Cache Hit,Usage,Gross uncached token rate,Discounted cache-read rate,model_id/cache_pool
+Provisioned GPU Capacity,Purchase / Usage,Reserved hourly commitment,Amortized per-request share,cluster_id/gpu_pool
+External Tool / API Call,Usage,List tool invocation fee,Contracted tiered fee,agent_id/tool_name
+HITL Failure Escalation,Tax / Adjustment,Internal Ledger (Zero Cloud),Loaded labor (C_human),workflow_id/ticket
